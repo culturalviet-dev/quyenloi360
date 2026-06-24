@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quyền lợi 360 — Prototype</title>
+<style>
+:root{
+  --navy:#123A3D;
+  --navy-deep:#0B2628;
+  --coral:#FF6B52;
+  --coral-soft:#FFE3DA;
+  --cream:#FAF6EF;
+  --paper:#FFFFFF;
+  --ink:#1B2624;
+  --ink-soft:#5C6B68;
+  --line:#E4DDD0;
+  --amber:#E8A33D;
+  --green:#3D8B5F;
+  --red:#D1503A;
+  --radius:18px;
+  font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background: linear-gradient(180deg,#EFE9DC, #E2DACB);
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:28px 12px 60px;
+  color:var(--ink);
+}
+.studio-label{
+  position:absolute; top:14px; left:50%; transform:translateX(-50%);
+  font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-soft); font-weight:600;
+}
+.rig{
+  display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; justify-content:center;
+  margin-top:18px;
+}
+.phone{
+  width:360px; height:760px;
+  background:var(--cream);
+  border-radius:42px;
+  border:10px solid var(--navy-deep);
+  box-shadow: 0 30px 60px -20px rgba(11,38,40,.45), 0 0 0 1px rgba(11,38,40,.1);
+  position:relative;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.notch{
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:120px; height:22px; background:var(--navy-deep);
+  border-radius:0 0 14px 14px; z-index:50;
+}
+.screen{
+  position:absolute; inset:0; top:22px;
+  display:flex; flex-direction:column;
+  opacity:0; pointer-events:none;
+  transition: opacity .25s ease;
+}
+.screen.active{ opacity:1; pointer-events:auto; }
+.scroll{
+  flex:1; overflow-y:auto; -ms-overflow-style:none; scrollbar-width:none;
+}
+.scroll::-webkit-scrollbar{display:none;}
+.statusbar{ height:14px; }
+
+/* shared bits */
+.topbar{
+  padding:18px 20px 10px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.topbar h1{ font-size:18px; font-weight:700; color:var(--navy-deep); }
+.back{
+  width:32px;height:32px;border-radius:50%;background:var(--paper);
+  display:flex;align-items:center;justify-content:center; cursor:pointer;
+  border:1px solid var(--line); font-size:16px; color:var(--navy-deep);
+}
+.section-pad{ padding:0 20px; }
+
+.btn-primary{
+  background:var(--coral); color:white; border:none; font-weight:700;
+  padding:15px 18px; border-radius:14px; font-size:15px; cursor:pointer;
+  width:100%; box-shadow:0 10px 22px -10px rgba(255,107,82,.6);
+  transition:transform .12s ease;
+}
+.btn-primary:active{ transform:scale(.97); }
+.btn-secondary{
+  background:transparent; border:1.5px solid var(--navy); color:var(--navy);
+  font-weight:600; padding:13px 18px; border-radius:14px; font-size:14px; cursor:pointer; width:100%;
+}
+.btn-ghost{
+  background:none; border:none; color:var(--ink-soft); font-size:13px; cursor:pointer; text-decoration:underline;
+}
+.tag{
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:11px; font-weight:700; padding:4px 9px; border-radius:20px;
+}
+.tag.green{ background:#E4F2E8; color:var(--green); }
+.tag.amber{ background:#FBF0DD; color:var(--amber); }
+.tag.red{ background:#F8E3DD; color:var(--red); }
+.card{
+  background:var(--paper); border-radius:var(--radius); padding:16px;
+  border:1px solid var(--line);
+}
+
+/* === SCREEN 1: LOGIN === */
+#s1{ background: linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%); justify-content:flex-end; }
+.splash-top{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; padding:0 30px; text-align:center; }
+.logo-mark{
+  width:64px;height:64px;border-radius:18px; background:var(--coral);
+  display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; color:white;
+  margin-bottom:18px; box-shadow:0 14px 26px -10px rgba(255,107,82,.5);
+}
+.splash-top h2{ font-size:24px; font-weight:800; letter-spacing:-.02em; }
+.splash-top p{ font-size:13.5px; color:#B9CFCB; margin-top:8px; max-width:240px; line-height:1.5; }
+.login-sheet{
+  background:var(--cream); border-radius:28px 28px 0 0; padding:24px 22px 26px;
+  display:flex; flex-direction:column; gap:11px;
+}
+.btn-outline-row{
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  border:1.5px solid var(--line); border-radius:14px; padding:13px; font-weight:600; font-size:14px;
+  background:white; cursor:pointer;
+}
+.divider-row{ display:flex; align-items:center; gap:10px; color:var(--ink-soft); font-size:12px; margin:4px 0; }
+.divider-row::before, .divider-row::after{ content:''; flex:1; height:1px; background:var(--line); }
+.consent-row{ display:flex; gap:9px; align-items:flex-start; font-size:11.5px; color:var(--ink-soft); margin-top:6px; line-height:1.5; }
+.consent-row input{ margin-top:2px; accent-color:var(--coral); }
+.consent-row a{ color:var(--navy); font-weight:600; text-decoration:none; }
+
+/* === SCREEN 2: ONBOARDING === */
+#s2{ background:var(--cream); }
+.ob-slides{ flex:1; display:flex; flex-direction:column; }
+.ob-slide{ display:none; flex:1; flex-direction:column; align-items:center; justify-content:center; padding:0 30px; text-align:center; }
+.ob-slide.active{ display:flex; }
+.ob-icon{
+  width:96px;height:96px; border-radius:28px; background:var(--coral-soft);
+  display:flex; align-items:center; justify-content:center; font-size:42px; margin-bottom:24px;
+}
+.ob-slide h3{ font-size:19px; font-weight:800; color:var(--navy-deep); margin-bottom:8px; }
+.ob-slide p{ font-size:13px; color:var(--ink-soft); max-width:230px; line-height:1.5; }
+.ob-dots{ display:flex; gap:6px; justify-content:center; margin:14px 0; }
+.dot{ width:7px;height:7px;border-radius:50%; background:var(--line); }
+.dot.on{ background:var(--coral); width:18px; border-radius:5px; transition:.2s; }
+.ob-footer{ padding:0 22px 22px; display:flex; flex-direction:column; gap:10px; }
+.consent-types{ display:flex; gap:8px; padding:0 20px; margin:14px 0; flex-wrap:wrap;}
+.chip{
+  padding:9px 14px; border-radius:20px; border:1.5px solid var(--line); font-size:12.5px; font-weight:600;
+  cursor:pointer; background:white; color:var(--ink-soft);
+}
+.chip.sel{ background:var(--navy); color:white; border-color:var(--navy); }
+.data-item{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:12.5px; }
+.data-item b{ display:block; color:var(--navy-deep); font-size:13px; }
+.data-item span{ color:var(--ink-soft); }
+
+/* === SCREEN 3: DASHBOARD === */
+#s3{ background:var(--cream); }
+.dash-header{ background:var(--navy); color:white; padding:20px 20px 26px; border-radius:0 0 28px 28px; }
+.dash-header .greet{ font-size:12px; color:#A9C5C1; }
+.dash-header h2{ font-size:21px; font-weight:800; margin-top:2px; }
+.cards-stack{ padding:0 20px; margin-top:-18px; display:flex; flex-direction:column; gap:11px; }
+.dash-card{ background:white; border-radius:16px; padding:14px 16px; border:1px solid var(--line); display:flex; align-items:center; gap:12px; }
+.dash-ic{ width:38px;height:38px;border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.dash-card .t{ font-size:12px; color:var(--ink-soft); }
+.dash-card .v{ font-size:14.5px; font-weight:700; color:var(--navy-deep); }
+.cta-big{ margin:18px 20px 4px; }
+.bottomnav{
+  display:flex; justify-content:space-around; padding:10px 6px 14px; background:white; border-top:1px solid var(--line);
+}
+.nav-item{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10.5px; color:var(--ink-soft); cursor:pointer; font-weight:600; }
+.nav-item.on{ color:var(--coral); }
+.nav-icon{ font-size:18px; }
+
+/* === SCREEN 4: HỢP ĐỒNG === */
+#s4{ background:var(--cream); }
+.contract-card{ background:white; border-radius:16px; padding:15px; border:1px solid var(--line); display:flex; gap:12px; align-items:center; cursor:pointer; }
+.ins-logo{ width:42px;height:42px;border-radius:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; color:white;}
+.contract-card .meta{ flex:1; }
+.contract-card .meta .name{ font-weight:700; font-size:14px; color:var(--navy-deep); }
+.contract-card .meta .sub{ font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
+.add-contract-btn{
+  border:1.5px dashed var(--line); border-radius:16px; padding:15px; text-align:center; color:var(--navy);
+  font-weight:600; font-size:13px; cursor:pointer; background:rgba(255,255,255,.4);
+}
+.detail-row{ display:flex; justify-content:space-between; font-size:12.5px; padding:9px 0; border-bottom:1px solid var(--line); }
+.detail-row span:first-child{ color:var(--ink-soft); }
+.detail-row span:last-child{ font-weight:600; color:var(--navy-deep); }
+
+/* === SCREEN 5: TÓM TẮT QUYỀN LỢI === */
+#s5{ background:var(--cream); }
+.tabs{ display:flex; gap:6px; padding:0 20px; }
+.tab-btn{ flex:1; text-align:center; padding:10px 4px; font-size:12.5px; font-weight:700; border-radius:12px; cursor:pointer; color:var(--ink-soft); }
+.tab-btn.on{ background:var(--navy); color:white; }
+.benefit-row{ display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); font-size:13px; }
+.benefit-row .lbl{ color:var(--ink-soft); }
+.benefit-row .val{ font-weight:700; color:var(--navy-deep); }
+.ai-badge{
+  display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; color:#7A5CC2;
+  background:#F1ECFA; padding:5px 10px; border-radius:20px; margin-top:10px; cursor:pointer;
+}
+.exclusion-item{ font-size:12.5px; color:var(--ink-soft); padding:6px 0; display:flex; gap:8px; }
+.fab{
+  position:absolute; right:18px; bottom:90px; width:50px;height:50px;border-radius:50%;
+  background:var(--coral); color:white; display:flex; align-items:center; justify-content:center;
+  font-size:20px; box-shadow:0 12px 22px -8px rgba(255,107,82,.55); cursor:pointer; z-index:40;
+}
+
+/* === SCREEN 6: WIZARD === */
+#s6{ background:var(--cream); }
+.step-track{ display:flex; align-items:center; padding:0 22px; margin:6px 0 16px; }
+.step-dot{ width:26px;height:26px;border-radius:50%; background:var(--line); color:var(--ink-soft); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.step-dot.on{ background:var(--coral); color:white; }
+.step-line{ flex:1; height:2px; background:var(--line); }
+.step-line.on{ background:var(--coral); }
+.situation-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 20px; }
+.sit-card{ border:1.5px solid var(--line); border-radius:14px; padding:16px 10px; text-align:center; background:white; cursor:pointer; font-size:12.5px; font-weight:700; color:var(--ink-soft); }
+.sit-card .ic{ font-size:24px; display:block; margin-bottom:8px; }
+.sit-card.sel{ border-color:var(--coral); color:var(--coral); background:var(--coral-soft); }
+.field-label{ font-size:12px; font-weight:700; color:var(--navy-deep); margin:14px 20px 6px; }
+.field-input{ margin:0 20px; width:calc(100% - 40px); padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); font-size:13.5px; background:white; }
+textarea.field-input{ resize:none; height:64px; font-family:inherit; }
+.upload-row{ display:flex; gap:10px; padding:0 20px; }
+.upload-box{ flex:1; border:1.5px dashed var(--line); border-radius:14px; padding:20px 10px; text-align:center; font-size:12px; font-weight:600; color:var(--navy); background:white; cursor:pointer; }
+.upload-box .ic{ font-size:24px; display:block; margin-bottom:6px; }
+
+/* === SCREEN 7: OCR === */
+#s7{ background:var(--cream); }
+.ocr-img{ margin:0 20px; border-radius:14px; height:150px; background:repeating-linear-gradient(135deg,#EFE9DC,#EFE9DC 10px,#E4DDD0 10px,#E4DDD0 20px); display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-size:12px; font-weight:600; position:relative; overflow:hidden; }
+.ocr-tag{ position:absolute; border:1.5px solid var(--coral); border-radius:6px; }
+.ocr-field{ display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+.ocr-field .l{ font-size:11px; color:var(--ink-soft); }
+.ocr-field .v{ font-size:13.5px; font-weight:700; color:var(--navy-deep); }
+.ocr-field .hl{ background:#FFF1D6; padding:2px 6px; border-radius:5px; }
+.check-item{ display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); font-size:13px; }
+.check-item .ic{ width:22px;height:22px;border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; color:white; flex-shrink:0; }
+.check-item .ic.ok{ background:var(--green); }
+.check-item .ic.warn{ background:var(--amber); }
+.check-item .lbl{ flex:1; }
+.check-item .st{ font-size:11px; font-weight:700; }
+
+/* === SCREEN 8: TIMELINE & CHATBOT === */
+#s8{ background:var(--cream); }
+.tl{ padding:6px 20px 0; position:relative; }
+.tl-item{ display:flex; gap:12px; padding-bottom:22px; position:relative; }
+.tl-item:not(:last-child)::before{ content:''; position:absolute; left:11px; top:24px; bottom:0; width:2px; background:var(--line); }
+.tl-dot{ width:24px;height:24px;border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:white; z-index:2; }
+.tl-dot.done{ background:var(--green); }
+.tl-dot.now{ background:var(--amber); }
+.tl-dot.pending{ background:var(--line); color:var(--ink-soft); }
+.tl-content .ti{ font-size:13px; font-weight:700; color:var(--navy-deep); }
+.tl-content .td{ font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+.alert-box{ margin:4px 20px 14px; background:#FBF0DD; border:1px solid #F0DDB0; border-radius:14px; padding:13px; font-size:12.5px; color:#8A5A12; line-height:1.5; }
+.faq-item{ background:white; border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:12.5px; font-weight:600; color:var(--navy-deep); margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+.chat-bubble{ background:#F1ECFA; color:#4A3A82; border-radius:12px 12px 12px 2px; padding:10px 13px; font-size:12px; max-width:80%; margin-top:8px; line-height:1.45; }
+
+/* nav dots between screens (prototype helper) */
+.proto-nav{
+  display:flex; flex-wrap:wrap; gap:6px; max-width:360px; margin-top:14px; justify-content:center;
+}
+.proto-nav button{
+  font-size:11px; padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:white; cursor:pointer; color:var(--ink-soft); font-weight:600;
+}
+.proto-nav button.cur{ background:var(--navy); color:white; border-color:var(--navy); }
+.hint{ font-size:11px; color:#7A6B5A; margin-top:10px; text-align:center; max-width:330px; }
+</style>
+</head>
+<body>
+
+<div class="rig">
+<div>
+<div class="phone">
+  <div class="notch"></div>
+
+  <!-- SCREEN 1 — LOGIN -->
+  <div class="screen active" id="s1">
+    <div class="splash-top">
+      <div class="logo-mark">Q360</div>
+      <h2>Quyền lợi 360</h2>
+      <p>Hiểu bảo hiểm của bạn, từng quyền lợi một</p>
+    </div>
+    <div class="login-sheet">
+      <div class="btn-outline-row" onclick="go('s2')">📱 Đăng nhập bằng SĐT</div>
+      <div class="btn-outline-row" onclick="go('s2')">🔍 Đăng nhập bằng Google</div>
+      <div class="divider-row">hoặc</div>
+      <div class="consent-row">
+        <input type="checkbox" id="agree" checked>
+        <label for="agree">Tôi đồng ý với <a href="#">Điều khoản sử dụng</a> &amp; <a href="#">Chính sách bảo vệ dữ liệu cá nhân</a> (theo Nghị định 13/2023/NĐ-CP)</label>
+      </div>
+      <button class="btn-ghost" style="margin-top:4px;" onclick="go('s2')">Tạo tài khoản mới →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2 — ONBOARDING -->
+  <div class="screen" id="s2">
+    <div class="ob-slides">
+      <div class="ob-slide active" data-i="1">
+        <div class="ob-icon">📄</div>
+        <h3>Lưu hợp đồng, không mất khi cần</h3>
+        <p>Toàn bộ hợp đồng bảo hiểm của bạn ở một nơi, sẵn sàng bất cứ lúc nào.</p>
+      </div>
+      <div class="ob-slide" data-i="2">
+        <div class="ob-icon">🤖</div>
+        <h3>AI giải thích quyền lợi bằng tiếng người</h3>
+        <p>Không cần đọc hợp đồng dài, AI tóm tắt điều khoản dễ hiểu.</p>
+      </div>
+      <div class="ob-slide" data-i="3">
+        <div class="ob-icon">✅</div>
+        <h3>Chuẩn bị hồ sơ đúng ngay lần đầu</h3>
+        <p>Checklist chứng từ theo từng tình huống, tránh bị trả hồ sơ.</p>
+      </div>
+      <div class="ob-slide" data-i="4">
+        <h3 style="margin-bottom:14px;">Chọn loại bảo hiểm bạn đang có</h3>
+        <div class="consent-types" style="padding:0;">
+          <span class="chip sel" onclick="toggleChip(this)">Sức khỏe</span>
+          <span class="chip" onclick="toggleChip(this)">Nhân thọ</span>
+          <span class="chip" onclick="toggleChip(this)">Bảo hiểm nhóm</span>
+        </div>
+        <div style="width:100%; text-align:left; margin-top:6px;">
+          <div class="data-item"><span style="font-size:16px;">📋</span><div><b>Thông tin hợp đồng</b><span>Dùng để tra cứu quyền lợi chính xác</span></div></div>
+          <div class="data-item"><span style="font-size:16px;">🩺</span><div><b>Hồ sơ y tế liên quan đến yêu cầu bồi thường</b><span>Chỉ dùng khi bạn nộp hồ sơ, không chia sẻ cho bên thứ ba</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ob-dots">
+      <span class="dot on" data-d="1"></span><span class="dot" data-d="2"></span><span class="dot" data-d="3"></span><span class="dot" data-d="4"></span>
+    </div>
+    <div class="ob-footer">
+      <button class="btn-primary" id="obBtn" onclick="obNext()">Tiếp theo</button>
+      <button class="btn-ghost" onclick="go('s3')">Bỏ qua</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3 — DASHBOARD -->
+  <div class="screen" id="s3">
+    <div class="scroll">
+      <div class="dash-header">
+        <div class="greet">Hôm nay, 24 thg 6</div>
+        <h2>Xin chào, Minh Anh 👋</h2>
+      </div>
+      <div class="cards-stack">
+        <div class="dash-card" onclick="go('s4')">
+          <div class="dash-ic" style="background:#E4F2E8;">📁</div>
+          <div><div class="t">Hợp đồng đang quản lý</div><div class="v">2 hợp đồng</div></div>
+        </div>
+        <div class="dash-card" onclick="go('s4')">
+          <div class="dash-ic" style="background:#FBF0DD;">⏰</div>
+          <div><div class="t">Nhắc việc sắp tới</div><div class="v">Đóng phí BH sức khỏe — còn 7 ngày</div></div>
+        </div>
+        <div class="dash-card" onclick="go('s8')">
+          <div class="dash-ic" style="background:#F8E3DD;">🗂️</div>
+          <div><div class="t">Hồ sơ đang xử lý</div><div class="v">1 hồ sơ đang chờ bổ sung</div></div>
+        </div>
+      </div>
+      <div class="cta-big">
+        <button class="btn-primary" onclick="go('s6')">+ Tạo yêu cầu bồi thường mới</button>
+      </div>
+      <div class="section-pad" style="margin-top:6px; color:var(--ink-soft); font-size:11.5px; line-height:1.5;">
+        Mọi dữ liệu hồ sơ được xử lý theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.
+      </div>
+    </div>
+    <div class="bottomnav">
+      <div class="nav-item on" onclick="go('s3')"><span class="nav-icon">🏠</span>Trang chủ</div>
+      <div class="nav-item" onclick="go('s4')"><span class="nav-icon">📁</span>Hợp đồng</div>
+      <div class="nav-item" onclick="go('s7')"><span class="nav-icon">🗂️</span>Hồ sơ</div>
+      <div class="nav-item" onclick="go('s8')"><span class="nav-icon">💬</span>Trợ lý</div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4 — VÍ HỢP ĐỒNG -->
+  <div class="screen" id="s4">
+    <div class="topbar"><h1>Ví hợp đồng</h1><div class="back" onclick="go('s3')">←</div></div>
+    <div class="scroll section-pad" style="display:flex; flex-direction:column; gap:12px; padding-bottom:16px;">
+      <div class="contract-card" onclick="openContract()">
+        <div class="ins-logo" style="background:#C8102E;">PRU</div>
+        <div class="meta">
+          <div class="name">PRU-Khỏe An Tâm</div>
+          <div class="sub">Đóng phí tiếp: 01/07/2026</div>
+        </div>
+        <span class="tag green">Hiệu lực</span>
+      </div>
+      <div class="contract-card" onclick="openContract()">
+        <div class="ins-logo" style="background:#0B5FA5;">BVN</div>
+        <div class="meta">
+          <div class="name">Bảo Việt — An Gia Tài Lộc</div>
+          <div class="sub">Đóng phí tiếp: 15/09/2026</div>
+        </div>
+        <span class="tag amber">Chờ gia hạn</span>
+      </div>
+      <div id="contractDetail" style="display:none;">
+        <div class="card" style="margin-top:4px;">
+          <div class="detail-row"><span>Số hợp đồng</span><span>PRU-88421093</span></div>
+          <div class="detail-row"><span>Ngày hiệu lực</span><span>12/03/2024</span></div>
+          <div class="detail-row"><span>Người được BH</span><span>Nguyễn Minh Anh</span></div>
+          <div class="detail-row"><span>Gói bảo hiểm</span><span>Nội trú + Ngoại trú</span></div>
+          <button class="btn-secondary" style="margin-top:14px;" onclick="go('s5')">Xem quyền lợi chi tiết</button>
+        </div>
+      </div>
+      <div class="add-contract-btn" onclick="alert('Chụp ảnh thẻ BH hoặc nhập tay (demo)')">+ Thêm hợp đồng</div>
+    </div>
+  </div>
+
+  <!-- SCREEN 5 — TÓM TẮT QUYỀN LỢI AI -->
+  <div class="screen" id="s5">
+    <div class="topbar"><h1>Quyền lợi · PRU-Khỏe An Tâm</h1><div class="back" onclick="go('s4')">←</div></div>
+    <div class="tabs">
+      <div class="tab-btn on" data-t="noitru" onclick="setTab(this,'noitru')">Nội trú</div>
+      <div class="tab-btn" data-t="ngoaitru" onclick="setTab(this,'ngoaitru')">Ngoại trú</div>
+      <div class="tab-btn" data-t="loaitru" onclick="setTab(this,'loaitru')">Loại trừ</div>
+    </div>
+    <div class="scroll section-pad" style="padding-top:14px; padding-bottom:80px;">
+      <div class="tab-pane" data-p="noitru">
+        <div class="benefit-row"><span class="lbl">Mức chi trả tối đa/ngày</span><span class="val">2.000.000đ</span></div>
+        <div class="benefit-row"><span class="lbl">Số ngày tối đa/năm</span><span class="val">60 ngày</span></div>
+        <div class="benefit-row"><span class="lbl">Phẫu thuật</span><span class="val">Theo bảng phẫu thuật</span></div>
+        <div class="ai-badge" onclick="alert('Xem điều khoản gốc — Điều 8, Quy tắc bảo hiểm sức khỏe (demo)')">✨ Diễn giải bởi AI — Xem điều khoản gốc ↗</div>
+      </div>
+      <div class="tab-pane" data-p="ngoaitru" style="display:none;">
+        <div class="benefit-row"><span class="lbl">Hạn mức/lần khám</span><span class="val">300.000đ</span></div>
+        <div class="benefit-row"><span class="lbl">Số lần/năm</span><span class="val">12 lần</span></div>
+        <div class="ai-badge" onclick="alert('Xem điều khoản gốc — Điều 9 (demo)')">✨ Diễn giải bởi AI — Xem điều khoản gốc ↗</div>
+      </div>
+      <div class="tab-pane" data-p="loaitru" style="display:none;">
+        <div class="exclusion-item">• Bệnh có sẵn trước ngày hiệu lực hợp đồng</div>
+        <div class="exclusion-item">• Tai nạn do say rượu, sử dụng chất kích thích</div>
+        <div class="exclusion-item">• Điều trị thẩm mỹ, nha khoa thông thường</div>
+        <div class="ai-badge" onclick="alert('Xem điều khoản gốc — Điều 12 (demo)')">✨ Diễn giải bởi AI — Xem điều khoản gốc ↗</div>
+      </div>
+    </div>
+    <div class="fab" onclick="go('s8')">💬</div>
+  </div>
+
+  <!-- SCREEN 6 — WIZARD -->
+  <div class="screen" id="s6">
+    <div class="topbar"><h1>Tạo yêu cầu bồi thường</h1><div class="back" onclick="go('s3')">←</div></div>
+    <div class="step-track">
+      <div class="step-dot on" id="dot1">1</div><div class="step-line" id="line1"></div>
+      <div class="step-dot" id="dot2">2</div><div class="step-line" id="line2"></div>
+      <div class="step-dot" id="dot3">3</div>
+    </div>
+    <div class="scroll">
+      <!-- step 1 -->
+      <div class="wizard-step" id="w1">
+        <div class="field-label" style="margin-top:0;">Chọn tình huống</div>
+        <div class="situation-grid">
+          <div class="sit-card sel" onclick="selectSit(this)"><span class="ic">🏥</span>Nằm viện</div>
+          <div class="sit-card" onclick="selectSit(this)"><span class="ic">🩺</span>Khám ngoại trú</div>
+          <div class="sit-card" onclick="selectSit(this)"><span class="ic">🚑</span>Tai nạn</div>
+          <div class="sit-card" onclick="selectSit(this)"><span class="ic">📎</span>Khác</div>
+        </div>
+        <div class="field-label">Chọn hợp đồng áp dụng</div>
+        <select class="field-input"><option>PRU-Khỏe An Tâm</option><option>Bảo Việt — An Gia Tài Lộc</option></select>
+      </div>
+      <!-- step 2 -->
+      <div class="wizard-step" id="w2" style="display:none;">
+        <div class="field-label" style="margin-top:0;">Ngày xảy ra</div>
+        <input class="field-input" type="date" value="2026-06-20">
+        <div class="field-label">Cơ sở y tế</div>
+        <input class="field-input" placeholder="VD: Bệnh viện FV TP.HCM">
+        <div class="field-label">Mô tả ngắn</div>
+        <textarea class="field-input" placeholder="Mô tả tình huống xảy ra..."></textarea>
+      </div>
+      <!-- step 3 -->
+      <div class="wizard-step" id="w3" style="display:none;">
+        <div class="field-label" style="margin-top:0;">Tải lên chứng từ</div>
+        <div class="upload-row">
+          <div class="upload-box" onclick="go('s7')"><span class="ic">📷</span>Chụp ảnh</div>
+          <div class="upload-box" onclick="go('s7')"><span class="ic">🖼️</span>Chọn từ thư viện</div>
+        </div>
+        <div class="section-pad" style="margin-top:14px; font-size:11.5px; color:var(--ink-soft); line-height:1.5;">
+          Hệ thống sẽ tự động nhận diện thông tin trên chứng từ bằng OCR sau khi tải lên.
+        </div>
+      </div>
+    </div>
+    <div class="section-pad" style="padding-bottom:18px; display:flex; gap:8px;">
+      <button class="btn-secondary" id="wizBack" style="display:none;" onclick="wizPrev()">Quay lại</button>
+      <button class="btn-primary" id="wizNext" onclick="wizNext()">Tiếp theo</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 7 — OCR & CHECKLIST -->
+  <div class="screen" id="s7">
+    <div class="topbar"><h1>Kết quả OCR</h1><div class="back" onclick="go('s6')">←</div></div>
+    <div class="scroll" style="padding-bottom:16px;">
+      <div class="ocr-img">
+        Ảnh hóa đơn viện phí
+        <div class="ocr-tag" style="left:18px; top:30px; width:90px; height:14px;"></div>
+        <div class="ocr-tag" style="left:18px; top:60px; width:60px; height:14px;"></div>
+        <div class="ocr-tag" style="right:18px; bottom:24px; width:70px; height:16px;"></div>
+      </div>
+      <div class="card section-pad" style="margin:14px 20px;">
+        <div class="ocr-field"><span class="l">Tên bệnh viện</span><span class="v hl">BV FV TP.HCM</span></div>
+        <div class="ocr-field"><span class="l">Ngày</span><span class="v hl">20/06/2026</span></div>
+        <div class="ocr-field"><span class="l">Số tiền</span><span class="v hl">4.850.000đ</span></div>
+        <div class="ocr-field"><span class="l">Mã ICD-10</span><span class="v hl">K35.8</span></div>
+        <button class="btn-secondary" style="margin-top:14px;">Xác nhận / Sửa kết quả</button>
+      </div>
+      <div class="field-label">Checklist hồ sơ cần có</div>
+      <div class="section-pad">
+        <div class="check-item"><div class="ic ok">✓</div><div class="lbl">Hóa đơn viện phí</div><div class="st" style="color:var(--green);">Đã có</div></div>
+        <div class="check-item"><div class="ic ok">✓</div><div class="lbl">Phiếu xuất viện</div><div class="st" style="color:var(--green);">Đã có</div></div>
+        <div class="check-item"><div class="ic warn">!</div><div class="lbl">Tóm tắt bệnh án</div><div class="st" style="color:var(--amber);">Còn thiếu</div></div>
+      </div>
+    </div>
+    <div class="section-pad" style="padding-bottom:18px; display:flex; gap:8px;">
+      <button class="btn-secondary" onclick="go('s3')">Lưu nháp</button>
+      <button class="btn-primary" style="opacity:.5; cursor:not-allowed;" disabled onclick="go('s8')">Nộp hồ sơ</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 8 — TIMELINE & TRỢ LÝ -->
+  <div class="screen" id="s8">
+    <div class="topbar"><h1>Theo dõi hồ sơ</h1><div class="back" onclick="go('s3')">←</div></div>
+    <div class="scroll" style="padding-bottom:16px;">
+      <div class="section-pad" style="margin-bottom:6px;"><span class="tag amber">Đang xử lý</span></div>
+      <div class="tl">
+        <div class="tl-item"><div class="tl-dot done">✓</div><div class="tl-content"><div class="ti">Đã nộp</div><div class="td">20/06/2026 · 14:32</div></div></div>
+        <div class="tl-item"><div class="tl-dot done">✓</div><div class="tl-content"><div class="ti">Đang xem xét</div><div class="td">21/06/2026</div></div></div>
+        <div class="tl-item"><div class="tl-dot now">!</div><div class="tl-content"><div class="ti">Yêu cầu bổ sung</div><div class="td">22/06/2026 — đang chờ bạn</div></div></div>
+        <div class="tl-item"><div class="tl-dot pending">○</div><div class="tl-content"><div class="ti" style="color:var(--ink-soft);">Kết quả</div><div class="td">Chưa có</div></div></div>
+      </div>
+      <div class="alert-box">
+        <b>BH Prudential</b> yêu cầu bổ sung: <b>Tóm tắt bệnh án</b> — Hạn: 15/07/2026
+      </div>
+      <div class="section-pad"><button class="btn-primary" onclick="go('s7')">Bổ sung ngay</button></div>
+      <div class="field-label">Trợ lý hỏi đáp</div>
+      <div class="section-pad">
+        <div class="faq-item" onclick="showAns(1)">Tại sao hồ sơ của tôi bị yêu cầu bổ sung? <span>›</span></div>
+        <div class="chat-bubble" id="ans1" style="display:none;">Hồ sơ thiếu "Tóm tắt bệnh án" theo quy định của BH Prudential cho trường hợp nằm viện. Bạn cần tải thêm chứng từ này để tiếp tục xét duyệt.</div>
+        <div class="faq-item" onclick="showAns(2)">Thời gian xử lý thường mất bao lâu? <span>›</span></div>
+        <div class="chat-bubble" id="ans2" style="display:none;">Thông thường hồ sơ được xử lý trong 5–10 ngày làm việc sau khi đầy đủ chứng từ.</div>
+      </div>
+    </div>
+    <div class="bottomnav">
+      <div class="nav-item" onclick="go('s3')"><span class="nav-icon">🏠</span>Trang chủ</div>
+      <div class="nav-item" onclick="go('s4')"><span class="nav-icon">📁</span>Hợp đồng</div>
+      <div class="nav-item" onclick="go('s7')"><span class="nav-icon">🗂️</span>Hồ sơ</div>
+      <div class="nav-item on" onclick="go('s8')"><span class="nav-icon">💬</span>Trợ lý</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="proto-nav" id="navStrip"></div>
+<div class="hint">Bấm số màn để nhảy nhanh, hoặc tương tác trực tiếp trong app như nút, tab, checklist…</div>
+</div>
+</div>
+
+<script>
+const screens = ['s1','s2','s3','s4','s5','s6','s7','s8'];
+const names = {s1:'1·Đăng nhập',s2:'2·Onboarding',s3:'3·Dashboard',s4:'4·Hợp đồng',s5:'5·Quyền lợi',s6:'6·Yêu cầu BH',s7:'7·OCR',s8:'8·Theo dõi'};
+function go(id){
+  screens.forEach(s=>document.getElementById(s).classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.proto-nav button').forEach(b=>b.classList.toggle('cur', b.dataset.s===id));
+}
+const navStrip = document.getElementById('navStrip');
+screens.forEach(s=>{
+  const b=document.createElement('button');
+  b.textContent=names[s]; b.dataset.s=s; b.onclick=()=>go(s);
+  navStrip.appendChild(b);
+});
+go('s1');
+
+// onboarding
+let obIndex=1;
+function obNext(){
+  if(obIndex>=4){ go('s3'); return; }
+  obIndex++;
+  document.querySelectorAll('.ob-slide').forEach(sl=>sl.classList.toggle('active', +sl.dataset.i===obIndex));
+  document.querySelectorAll('.dot').forEach(d=>d.classList.toggle('on', +d.dataset.d===obIndex));
+  document.getElementById('obBtn').textContent = obIndex===4 ? 'Đồng ý & Bắt đầu' : 'Tiếp theo';
+}
+function toggleChip(el){ el.classList.toggle('sel'); }
+
+// contract detail
+function openContract(){
+  document.getElementById('contractDetail').style.display='block';
+}
+
+// tabs screen5
+function setTab(el,key){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.tab-pane').forEach(p=>p.style.display = p.dataset.p===key?'block':'none');
+}
+
+// wizard
+let wizStep=1;
+function selectSit(el){
+  el.parentElement.querySelectorAll('.sit-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function wizNext(){
+  if(wizStep>=3){ go('s7'); return; }
+  wizStep++;
+  updateWiz();
+}
+function wizPrev(){
+  if(wizStep<=1) return;
+  wizStep--;
+  updateWiz();
+}
+function updateWiz(){
+  [1,2,3].forEach(n=>{
+    document.getElementById('w'+n).style.display = n===wizStep ? 'block':'none';
+    document.getElementById('dot'+n) && (document.getElementById('dot'+n).classList.toggle('on', n<=wizStep));
+  });
+  document.getElementById('line1').classList.toggle('on', wizStep>=2);
+  document.getElementById('line2').classList.toggle('on', wizStep>=3);
+  document.getElementById('wizBack').style.display = wizStep>1?'block':'none';
+  document.getElementById('wizNext').textContent = wizStep>=3 ? 'Xử lý OCR' : 'Tiếp theo';
+}
+
+// faq answers
+function showAns(n){
+  const el=document.getElementById('ans'+n);
+  el.style.display = el.style.display==='none' ? 'block':'none';
+}
+</script>
+</body>
+</html>
